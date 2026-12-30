@@ -5,6 +5,7 @@ import streamlit as st
 from psv_sizing import SizingError, size_fire, size_gas, size_liquid, size_steam
 from psv_sizing.equations import horizontal_vessel_wetted_area_m2
 from psv_sizing.formatting import DISCLAIMER, format_number
+from psv_sizing.report import report_html
 
 st.set_page_config(page_title="PSV sizing", layout="wide")
 st.title("Pressure safety valve sizing")
@@ -133,3 +134,6 @@ with output:
         st.table([{"Step": s.description, "Equation": s.equation,
                    "Value": f"{format_number(s.value)} {s.unit.replace('-', '')}".strip(),
                    "Source": s.source} for s in result.steps])
+        tag = st.text_input("Valve tag for the report", placeholder="PSV-101")
+        st.download_button("Download calculation report (HTML)", report_html(result, tag),
+                           file_name="psv-sizing-report.html", mime="text/html")
