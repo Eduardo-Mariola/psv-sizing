@@ -129,10 +129,10 @@ with output:
         st.error(str(error))
     else:
         area, orifice, capacity = st.columns(3)
-        area.metric("Required area", f"{format_number(result.area_mm2)} mm²")
+        area.metric("Required area (mm²)", format_number(result.area_mm2))
         orifice.metric("Standard orifice", result.orifice or "above T")
         if result.orifice:
-            capacity.metric("Orifice area", f"{format_number(result.orifice_area_mm2)} mm²")
+            capacity.metric("Orifice area (mm²)", format_number(result.orifice_area_mm2))
         for warning in result.warnings:
             st.info(warning)
         st.subheader("Calculation steps")

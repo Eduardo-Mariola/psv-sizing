@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSV sizing</title>
+<meta name="description" content="Preliminary pressure safety valve sizing with the API 520, 521 and 526 equations. By Eduardo Mariola.">
+<meta property="og:title" content="Pressure safety valve sizing">
+<meta property="og:description" content="Required area, standard orifice and calculation steps. Runs in the browser. By Eduardo Mariola.">
+<meta property="og:image" content="https://eduardo-mariola.github.io/psv-sizing/docs/screenshot.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css">
+</head>
+<body>
+<div id="root"><p style="font: 16px sans-serif; padding: 2rem">Loading the calculator. The first visit downloads Python and can take up to a minute.</p></div>
+<script type="module">
+// Runs the same app.py in the visitor's browser (Pyodide); .nojekyll lets GitHub Pages serve __init__.py.
+import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js";
+const names = ["app.py", ...["__init__", "equations", "formatting", "report", "sizing"].map(m => `psv_sizing/${m}.py`)];
+mount({
+  entrypoint: "app.py",
+  files: Object.fromEntries(names.map(n => [n, { url: new URL(n, location.href).href }])),
+  streamlitConfig: { "client.toolbarMode": "minimal", "browser.gatherUsageStats": false },
+}, document.getElementById("root"));
+</script>
+</body>
+</html>

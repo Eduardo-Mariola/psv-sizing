@@ -17,9 +17,9 @@ def run(mode):
 
 
 @pytest.mark.parametrize("mode, area, orifice", [
-    ("Gas or vapour", "255.3 mm²", "G"),
-    ("Steam", "1 055 mm²", "K"),  # 1054.6; Crosby prints 1054 with 190.4 instead of 190.5
-    ("External fire", "679.1 mm²", "J"),
+    ("Gas or vapour", "255.3", "G"),
+    ("Steam", "1 055", "K"),  # 1054.6; Crosby prints 1054 with 190.4 instead of 190.5
+    ("External fire", "679.1", "J"),
 ])
 def test_default_inputs(mode, area, orifice):
     app = run(mode)
@@ -33,7 +33,7 @@ def test_viscous_liquid_example():
         next(c for c in app.checkbox if c.label == box).check().run()
     for label, value in (("Back pressure (kPa", 344.8), ("Back pressure factor", 0.97)):
         next(n for n in app.number_input if n.label.startswith(label)).set_value(value).run()
-    assert [m.value for m in app.metric[:2]] == ["3 122 mm²", "P"]
+    assert [m.value for m in app.metric[:2]] == ["3 122", "P"]
 
 
 def test_report_can_be_downloaded():

@@ -7,6 +7,9 @@ calculation steps, warnings and an HTML calculation report.
 > **Educational and preliminary use only.** This tool does not replace a design
 > made to the standard in force and reviewed by a responsible engineer.
 
+**[Open the app](https://eduardo-mariola.github.io/psv-sizing/)**: it runs in the browser, nothing to install. The first load takes
+some seconds.
+
 ![App screenshot](docs/screenshot.png)
 
 ## What it covers
