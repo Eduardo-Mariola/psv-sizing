@@ -3,7 +3,7 @@
 from datetime import date
 from html import escape
 
-from .formatting import DISCLAIMER, format_number
+from .formatting import DISCLAIMER, format_input, format_number
 
 STYLE = """
 body { font: 14px/1.5 "Segoe UI", Arial, sans-serif; color: #1c2733; max-width: 60rem;
@@ -13,7 +13,7 @@ h2 { font-size: 1.1rem; margin-top: 2rem; }
 table { border-collapse: collapse; width: 100%; }
 th, td { border-bottom: 1px solid #ccd4dc; padding: .4rem .6rem; text-align: left;
          vertical-align: top; }
-td.number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.number, th.number { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .notice { border: 1px solid #b7791f; background: #fff8e6; padding: .6rem .9rem; }
 .result { font-size: 1.15rem; font-weight: 600; }
 @media print { body { margin: 0; max-width: none; } tr { break-inside: avoid; } }
@@ -42,7 +42,7 @@ def _unit(unit):
 def report_html(result, tag="", report_date=None):
     """Return the report for a ``SizingResult`` as one HTML document."""
     title = "PSV sizing report" + (f": {tag}" if tag else "")
-    inputs = _rows(((label, format_number(value), _unit(unit)), 1)
+    inputs = _rows(((label, format_input(value), _unit(unit)), 1)
                    for label, value, unit in result.inputs)
     steps = _rows(((s.description, s.equation, format_number(s.value), _unit(s.unit), s.source), 2)
                   for s in result.steps)
@@ -60,11 +60,11 @@ def report_html(result, tag="", report_date=None):
 <h2>Result</h2>
 <p class="result">Required area {format_number(result.area_mm2)} mm²: {escape(orifice)}</p>
 <h2>Inputs</h2>
-<table><tr><th>Input</th><th>Value</th><th>Unit</th></tr>
+<table><tr><th>Input</th><th class="number">Value</th><th>Unit</th></tr>
 {inputs}
 </table>
 <h2>Calculation</h2>
-<table><tr><th>Step</th><th>Equation</th><th>Value</th><th>Unit</th><th>Source</th></tr>
+<table><tr><th>Step</th><th>Equation</th><th class="number">Value</th><th>Unit</th><th>Source</th></tr>
 {steps}
 </table>
 <h2>Warnings</h2>

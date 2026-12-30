@@ -36,6 +36,10 @@ def test_viscous_liquid_example():
     assert [m.value for m in app.metric[:2]] == ["3 122 mm²", "P"]
 
 
+def test_report_can_be_downloaded():
+    assert run("Steam").get("download_button")
+
+
 def test_disclaimer_is_visible():
     assert "does not replace" in run("Gas or vapour").warning[0].value
 

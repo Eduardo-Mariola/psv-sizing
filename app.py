@@ -86,6 +86,7 @@ def liquid_form():
 
 
 def fire_form():
+    vessel = ()
     if st.radio("Wetted area", ["From horizontal vessel", "Enter value"], horizontal=True) == "Enter value":
         area = number("Wetted area up to 7.62 m above grade (m²)", 80)
     else:
@@ -96,15 +97,19 @@ def fire_form():
         with right:
             depth = number("Liquid depth (m)", 3.734, format="%.3f")
             elevation = number("Vessel bottom above grade (m)", 4.572, format="%.3f")
-        st.caption("Horizontal cylinder with hemispherical ends.")
         area = horizontal_vessel_wetted_area_m2(D, L, depth, elevation)
+        st.caption("Horizontal cylinder with hemispherical ends. "
+                   f"Wetted area up to 7.62 m above grade: {format_number(area)} m².")
+        vessel = (("Horizontal vessel, hemispherical ends: diameter", D, "m"),
+                  ("End-to-end length", L, "m"), ("Liquid depth", depth, "m"),
+                  ("Vessel bottom above grade", elevation, "m"))
     latent = number("Latent heat at relieving conditions (kJ/kg)", 400.07)
     F = number("Environment factor F", 1.0, step=0.05, format="%.4f",
                help="1.0 for a bare vessel; lower only for fire-resistant insulation")
     drainage = st.checkbox("Adequate drainage and prompt firefighting", value=True)
     return size_fire(area, latent, **vapour_inputs(37.78, 1.0, 78.11, 1.12),
                      **pressure_inputs(1378.95, 0, fire=True), environment_factor=F,
-                     adequate_drainage=drainage, **valve_inputs(0.975, "Kb"))
+                     adequate_drainage=drainage, vessel=vessel, **valve_inputs(0.975, "Kb"))
 
 
 FORMS = {GAS: gas_form, STEAM: steam_form, LIQUID: liquid_form, FIRE: fire_form}
@@ -132,8 +137,8 @@ with output:
             st.info(warning)
         st.subheader("Calculation steps")
         st.table([{"Step": s.description, "Equation": s.equation,
-                   "Value": f"{format_number(s.value)} {s.unit.replace('-', '')}".strip(),
-                   "Source": s.source} for s in result.steps])
+                   "Value": f"{format_number(s.value)} {s.unit.replace('-', '')}".strip().replace(" ", "\u00a0"),
+                   "Source": s.source.replace(" ", "\u00a0")} for s in result.steps])
         tag = st.text_input("Valve tag for the report", placeholder="PSV-101")
         st.download_button("Download calculation report (HTML)", report_html(result, tag),
                            file_name="psv-sizing-report.html", mime="text/html")

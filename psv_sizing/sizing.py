@@ -186,20 +186,23 @@ def size_liquid(Q_L_min, G, set_kPag, overpressure=0.10, back_kPag=0.0, *, visco
 
 
 def size_fire(wetted_area_m2, latent_heat_kJ_kg, T_K, Z, M_kg_kmol, k, set_kPag, back_kPag=0.0, *,
-              environment_factor=1.0, adequate_drainage=True, **valve):
-    """External fire on a vessel containing liquid: relief load, then vapour sizing at 21 %."""
+              environment_factor=1.0, adequate_drainage=True, vessel=(), **valve):
+    """External fire on a vessel containing liquid: relief load, then vapour sizing at 21 %.
+
+    ``vessel`` holds optional (label, value, unit) rows documenting the wetted area.
+    """
     Q = eq.fire_heat_input_W(wetted_area_m2, environment_factor, adequate_drainage)
     W = eq.fire_relief_rate_kg_h(Q, latent_heat_kJ_kg)
     r = size_gas(W, T_K, Z, M_kg_kmol, k, set_kPag, eq.FIRE_OVERPRESSURE, back_kPag, **valve)
     r.mode = "External fire, vessel with liquid"
     r.inputs = [
-        ("Wetted area", wetted_area_m2, "m²"), ("Environment factor F", environment_factor, "-"),
+        *vessel, ("Wetted area", wetted_area_m2, "m²"), ("Environment factor F", environment_factor, "-"),
         ("Adequate drainage and firefighting", "yes" if adequate_drainage else "no", ""),
         ("Latent heat at relieving conditions", latent_heat_kJ_kg, "kJ/kg"), *r.inputs[1:],
     ]
-    coefficient = f"{eq.FIRE_COEFFICIENT_W[bool(adequate_drainage)]:,.0f}".replace(",", " ")
+    coefficient = eq.FIRE_COEFFICIENT_W[bool(adequate_drainage)] / 1000
     r.steps[:0] = [
-        Step("Heat absorbed", f"Q = {coefficient} F Aw^0.82", Q / 1000, "kW", API521),
+        Step("Heat absorbed", f"Q = {coefficient:.1f} F Aw^0.82 (kW, m²)", Q / 1000, "kW", API521),
         Step("Relief load", "W = 3600 Q/L (Q in kW, L in kJ/kg)", W, "kg/h", API521),
     ]
     r.warnings.append("The fire load assumes vapour-only relief of a boiling liquid well below its "
